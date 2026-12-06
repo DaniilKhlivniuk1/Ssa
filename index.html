@@ -520,7 +520,7 @@ function openMedia(file,type){
 
 function closeMedia() {
   el.mediaModal.classList.remove('open');
-  el.mediaContent.innerHTML = ''; // Останавливает воспроизведение видео при закрытии
+  el.mediaContent.innerHTML = '';
 }
 
 el.closeMediaBtn.onclick = closeMedia;
@@ -528,23 +528,29 @@ el.mediaModal.onclick = e=>{
   if(e.target===el.mediaModal || e.target===el.mediaContent) closeMedia();
 };
 
-// Поддержка свайпов влево/вправо на телефоне
+// Поддержка свайпов влево/вправо без случайного срабатывания при скролле
 let touchStartX = 0;
-let touchEndX = 0;
+let touchStartY = 0;
 const viewer = document.getElementById('viewer');
 
 viewer.addEventListener('touchstart', e => {
   touchStartX = e.changedTouches[0].screenX;
-}, {passive: true});
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
 
 viewer.addEventListener('touchend', e => {
-  touchEndX = e.changedTouches[0].screenX;
-  const diff = touchEndX - touchStartX;
-  if (Math.abs(diff) > 60) {
-    if (diff < 0) el.next.click(); // Свайп влево -> следующая
+  const touchEndX = e.changedTouches[0].screenX;
+  const touchEndY = e.changedTouches[0].screenY;
+
+  const diffX = touchEndX - touchStartX;
+  const diffY = touchEndY - touchStartY;
+
+  // Перелистываем только если свайп действительно горизонтальный и достаточно длинный
+  if (Math.abs(diffX) > 90 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
+    if (diffX < 0) el.next.click(); // Свайп влево -> следующая
     else el.prev.click(); // Свайп вправо -> предыдущая
   }
-}, {passive: true});
+}, { passive: true });
 
 document.addEventListener('keydown', e=>{
   if(e.code==='ArrowLeft') el.prev.click();
